@@ -81,7 +81,6 @@
   <script>
     async function getStories() {
       try {
-        // Using codetabs proxy to bypass CORS
         const response = await fetch("https://api.codetabs.com/v1/proxy?quest=https://time.com");
         const html = await response.text();
 
@@ -95,7 +94,7 @@ for (let i = 0; i < storyNodes.length; i++) {
   let title = storyNodes[i].innerText.trim();
   let href = storyNodes[i].getAttribute("href");
 
-  // Ensure it's a full URL
+  
   let link = href.startsWith("http") ? href : "https://time.com" + href;
 
   if (title && title.length > 10) {
@@ -104,8 +103,6 @@ for (let i = 0; i < storyNodes.length; i++) {
 
   if (stories.length === 6) break;
 }
-
-        // Render cards
         const container = document.getElementById("stories");
         container.innerHTML = "";
         stories.forEach(story => {
@@ -117,8 +114,6 @@ for (let i = 0; i < storyNodes.length; i++) {
           `;
           container.appendChild(div);
         });
-
-        // Render JSON output
         document.getElementById("json-output").textContent = JSON.stringify(stories, null, 2);
 
       } catch (err) {

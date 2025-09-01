@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time.com Latest Stories</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #e60000;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 10px;
+    }
+
+    .story {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .story:hover {
+      transform: translateY(-5px);
+    }
+
+    .story a {
+      text-decoration: none;
+      color: #e60000;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+
+    .story p {
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: #444;
+    }
+
+    .json-output {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 15px;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    h2 {
+      margin-top: 30px;
+      font-size: 1.2rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <header>Latest Time.com Stories</header>
+  <div class="container">
+    <div id="stories"><p>Fetching latest stories...</p></div>
+    <h2>Raw JSON Output</h2>
+    <div class="json-output" id="json-output">Loading...</div>
+  </div>
+
+  <script>
+    async function getStories() {
+      try {
+        // Using codetabs proxy to bypass CORS
+        const response = await fetch("https://api.codetabs.com/v1/proxy?quest=https://time.com");
+        const html = await response.text();
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+
+        const storyNodes = doc.querySelectorAll("h2 a, h3 a");
+const stories = [];
+
+for (let i = 0; i < storyNodes.length; i++) {
+  let title = storyNodes[i].innerText.trim();
+  let href = storyNodes[i].getAttribute("href");
+
+  // Ensure it's a full URL
+  let link = href.startsWith("http") ? href : "https://time.com" + href;
+
+  if (title && title.length > 10) {
+    stories.push({ title, link });
+  }
+
+  if (stories.length === 6) break;
+}
+
+        // Render cards
+        const container = document.getElementById("stories");
+        container.innerHTML = "";
+        stories.forEach(story => {
+          const div = document.createElement("div");
+          div.classList.add("story");
+          div.innerHTML = `
+            <a href="${story.link}" target="_blank">${story.title}</a>
+            <p>${story.link}</p>
+          `;
+          container.appendChild(div);
+        });
+
+        // Render JSON output
+        document.getElementById("json-output").textContent = JSON.stringify(stories, null, 2);
+
+      } catch (err) {
+        document.getElementById("stories").innerHTML = "<p>⚠️ Failed to fetch stories.</p>";
+        document.getElementById("json-output").textContent = "⚠️ Error fetching data.";
+        console.error(err);
+      }
+    }
+
+    getStories();
+  </script>
+</body>
+</html>
